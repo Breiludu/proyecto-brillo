@@ -1,6 +1,8 @@
 import java.io.File
 import kotlin.system.exitProcess
 
+const val DQN_MODEL = "modelos/dqn_kittens.bin"
+
 data class PlayerSpec(val type: String, val name: String)
 
 data class GameConfig(var players: MutableList<PlayerSpec>) {
@@ -60,6 +62,7 @@ fun loadConfig(path: String): GameConfig {
             val name = parts.getOrNull(1) ?: "Bombero$i"
             players.add(PlayerSpec(type, name))
         }
+    players.shuffle()
 
     // Other configs
     val config = GameConfig(players)
@@ -98,6 +101,8 @@ fun createPlayer(spec: PlayerSpec): Player {
         "aggressive" -> return AggressiveBot(spec.name)
         "random"     -> return RandomBot(spec.name)
         "alwaysdraw" -> return AllwaysDrawBot(spec.name)
+        // Red neuronal entrenada con Deep Q-Learning (dqn.py)
+        "dqn"        -> return RLPlayer(spec.name, MlpPolicy.cached(DQN_MODEL)::decide)
         else         -> fail("Invalid player type '${spec.type}'")
     }
 }

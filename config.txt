@@ -4,10 +4,11 @@
 # "aggressive"
 # "random"    
 # "alwaysdraw"
+# "dqn"        (red neuronal: modelos/dqn_kittens.bin, se entrena con dqn.py)
 
 [verbose] false
 [iterations] 1000
 [delay] 600
 
-[player] defensive Calmito
-[player] aggressive Cabrito
+[player] aggressive Anton
+[player] dqn claudio

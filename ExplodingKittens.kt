@@ -105,12 +105,17 @@ data class ActionRecord(
 
 // ---------------------------------------------------------------- Juego
 
-class Game(private val config: GameConfig) {
+class Game(
+    private val config: GameConfig,
+    // Crea cada jugador a partir de su spec. Permite inyectar jugadores externos (p. ej. RLPlayer).
+    playerFactory: (PlayerSpec) -> Player = ::createPlayer,
+) {
     private val players = mutableListOf<Player>()
     private val deck = Deck()
     private val discardPile = mutableListOf<CardType>()
     private val history = mutableListOf<ActionRecord>()
     private var playerTurn = 0
+    private var turnsLeft = 1
 
     private var verbose = true
     private var delay = 600
@@ -120,7 +125,7 @@ class Game(private val config: GameConfig) {
 
     init {
         // Config
-        players.addAll(config.players.map { createPlayer(it) })
+        players.addAll(config.players.map { playerFactory(it) })
         verbose = config.verbose
         delay = config.delay
 
@@ -151,6 +156,8 @@ class Game(private val config: GameConfig) {
 
         deck.shuffle()
 
+        players.forEach { it.onGameStart(this) }
+
         // !! CHEATS !!
         // players[0].hand.add(CardType.TACOCAT)
         // players[0].hand.add(CardType.CATTERMELON)
@@ -160,8 +167,8 @@ class Game(private val config: GameConfig) {
     }
 
     fun run(): Player {
-        var turnsLeft = 1
-        
+        turnsLeft = 1
+
         while (alivePlayers().size > 1) {
             val player = players[playerTurn]
 
@@ -221,6 +228,8 @@ class Game(private val config: GameConfig) {
                     history.add(ActionRecord(action, defused = true))
                 } else if(result == TurnResult.EXPLODED){
                     history.add(ActionRecord(action, exploded = true))
+                } else {
+                    history.add(ActionRecord(action))
                 }
 
                 return result
@@ -246,6 +255,7 @@ class Game(private val config: GameConfig) {
             history.add(ActionRecord(action))
 
             when(action.type) {
+                ActionType.DRAW         -> {} // ya gestionado arriba
                 ActionType.PLAY_KITTENS -> { playKittens(player, action) }
                 ActionType.PLAY_CARD    -> {
                     val result = playCard(player, action)
@@ -390,6 +400,11 @@ class Game(private val config: GameConfig) {
     public fun getAlivePlayersSize(): Int = alivePlayers().size
     public fun getDeckSize(): Int = deck.getSize()
     public fun getHistory(): List<ActionRecord> = history
+    public fun getDiscardPile(): List<CardType> = discardPile
+    public fun getTurnsLeft(): Int = turnsLeft
+    public fun getCurrentPlayer(): Player = players[playerTurn]
+    // Orden de asientos. Ojo: expone las manos; el RLPlayer solo lee alive y hand.size
+    public fun getPlayers(): List<Player> = players
 
     // TODO: this makes hand contents vissible !!
     public fun getTargetsFor(player: Player): List<Player> {

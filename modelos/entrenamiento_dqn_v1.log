@@ -1,0 +1,31 @@
+﻿paso    25,000 | eps 0.947 | victorias (últimas 1000, con exploración)  28.2 % | pérdida 0.0158 | 1,811 pasos/s
+paso    50,000 | eps 0.894 | victorias (últimas 1000, con exploración)  31.3 % | pérdida 0.0144 | 792 pasos/s
+paso    75,000 | eps 0.842 | victorias (últimas 1000, con exploración)  31.3 % | pérdida 0.0164 | 724 pasos/s
+paso   100,000 | eps 0.789 | victorias (últimas 1000, con exploración)  30.1 % | pérdida 0.0179 | 701 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 57.5 %  (nuevo mejor, guardado)
+paso   125,000 | eps 0.736 | victorias (últimas 1000, con exploración)  34.9 % | pérdida 0.0192 | 655 pasos/s
+paso   150,000 | eps 0.683 | victorias (últimas 1000, con exploración)  33.1 % | pérdida 0.0200 | 653 pasos/s
+paso   175,000 | eps 0.631 | victorias (últimas 1000, con exploración)  36.7 % | pérdida 0.0204 | 653 pasos/s
+paso   200,000 | eps 0.578 | victorias (últimas 1000, con exploración)  35.5 % | pérdida 0.0215 | 648 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 60.4 %  (nuevo mejor, guardado)
+paso   225,000 | eps 0.525 | victorias (últimas 1000, con exploración)  42.0 % | pérdida 0.0207 | 629 pasos/s
+paso   250,000 | eps 0.472 | victorias (últimas 1000, con exploración)  41.8 % | pérdida 0.0213 | 625 pasos/s
+paso   275,000 | eps 0.419 | victorias (últimas 1000, con exploración)  41.8 % | pérdida 0.0194 | 622 pasos/s
+paso   300,000 | eps 0.367 | victorias (últimas 1000, con exploración)  42.7 % | pérdida 0.0191 | 619 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 60.5 %  (nuevo mejor, guardado)
+paso   325,000 | eps 0.314 | victorias (últimas 1000, con exploración)  49.5 % | pérdida 0.0194 | 609 pasos/s
+paso   350,000 | eps 0.261 | victorias (últimas 1000, con exploración)  52.1 % | pérdida 0.0198 | 609 pasos/s
+paso   375,000 | eps 0.208 | victorias (últimas 1000, con exploración)  53.7 % | pérdida 0.0193 | 609 pasos/s
+paso   400,000 | eps 0.156 | victorias (últimas 1000, con exploración)  55.9 % | pérdida 0.0182 | 609 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 60.4 %  (mejor: 60.5 %)
+paso   425,000 | eps 0.103 | victorias (últimas 1000, con exploración)  59.8 % | pérdida 0.0180 | 601 pasos/s
+paso   450,000 | eps 0.050 | victorias (últimas 1000, con exploración)  62.5 % | pérdida 0.0181 | 600 pasos/s
+paso   475,000 | eps 0.050 | victorias (últimas 1000, con exploración)  62.1 % | pérdida 0.0170 | 600 pasos/s
+paso   500,000 | eps 0.050 | victorias (últimas 1000, con exploración)  61.1 % | pérdida 0.0166 | 601 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 60.7 %  (nuevo mejor, guardado)
+paso   525,000 | eps 0.050 | victorias (últimas 1000, con exploración)  64.8 % | pérdida 0.0156 | 593 pasos/s
+paso   550,000 | eps 0.050 | victorias (últimas 1000, con exploración)  65.2 % | pérdida 0.0147 | 595 pasos/s
+paso   575,000 | eps 0.050 | victorias (últimas 1000, con exploración)  63.0 % | pérdida 0.0146 | 594 pasos/s
+paso   600,000 | eps 0.050 | victorias (últimas 1000, con exploración)  63.2 % | pérdida 0.0151 | 592 pasos/s
+  >> evaluación voraz contra ['defensive', 'aggressive']: 63.4 %  (nuevo mejor, guardado)
+paso   625,000 | eps 0.050 | victorias (últimas 1000, con exploración)  63.6 % | pérdida 0.0147 | 586 pasos/s

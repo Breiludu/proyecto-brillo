@@ -15,6 +15,8 @@ abstract class Player(val name: String) {
     abstract fun chooseCard(discardPile: List<CardType>): CardType
     abstract fun explodingKittenPosition(game: Game): Int
     abstract fun sawFuture(cards: List<CardType>)
+    // Se llama al crear la partida (útil para jugadores que necesitan consultar el estado del juego)
+    open fun onGameStart(game: Game) {}
 
     // --- Util ---
 
