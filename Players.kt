@@ -359,6 +359,7 @@ class HumanPlayer(name: String) : Player(name) {
             }
             
             val card = printableHand[choice - 1]
+            val hasTargets = game.getTargetsFor(this).isNotEmpty()
             when {
                 // --- Not Allowed ---
                 card == CardType.DEFUSE ->
@@ -366,13 +367,21 @@ class HumanPlayer(name: String) : Player(name) {
                 card == CardType.NOPE ->
                     println("Nope is only played as a response to another player action.")
                 card.isCat && (count(card) < 2 && !canPlayFiveKittens()) ->
-                    println("You need al least two ${card.label}, or five different kittens to play them.")
+                    println("You need at least two ${card.label}, or five different kittens to play them.")
+                card.isCat && !hasTargets && !canPlayFiveKittens() ->
+                    println("No other player has cards to steal.")
+                card == CardType.FAVOR && !hasTargets ->
+                    println("No other player has cards to give you.")
 
                 // --- Cats ---
                 card.isCat -> {
                     // Ask for number of kittens to play
                     var kittensToPlay = 2
-                    if(canPlayFiveKittens()) {
+                    if(!hasTargets) {
+                        // Only five kittens possible (no one to steal from)
+                        println("No other player has cards to steal: playing five different kittens.")
+                        kittensToPlay = 5
+                    } else if(canPlayFiveKittens()) {
                         while(true) {
                             kittensToPlay = readInt("How many do you want to play? ", 2..5)
                             if(kittensToPlay == 4) {
@@ -396,8 +405,7 @@ class HumanPlayer(name: String) : Player(name) {
                         }
 
                         // Three kittens
-                        print("Choose a card to steal: ")
-                        var stealCard = CardType.fromString(readln())
+                        val stealCard = readCardType("Choose a card to steal: ")
                         return Action(this, ActionType.PLAY_KITTENS, card = stealCard, target = target, kittens = kittens)
 
                     // Five Kittens
@@ -470,12 +478,21 @@ class HumanPlayer(name: String) : Player(name) {
 
     override fun explodingKittenPosition(game: Game): Int {
         println("You defused an Exploding Kitten!!")
-        val choice = readInt("Where dou you want to place it? [0-${game.getDeckSize()-1}] ", 0..game.getDeckSize()-1)
-        return choice
+        val size = game.getDeckSize()
+        if(size == 0) {
+            println("The deck is empty: the kitten is the only card left.")
+            return 0
+        }
+        // 0 = top, size = bottom
+        return readInt("Where do you want to place it? [0 = top, $size = bottom] ", 0..size)
     }
 
     override fun sawFuture(cards: List<CardType>) {
-        println("You saw the future: ${cards[0].label}, ${cards[1].label}, ${cards[2].label}")
+        if(cards.isEmpty()) {
+            println("You saw the future: the deck is empty.")
+        } else {
+            println("You saw the future: ${cards.joinToString(", ") { it.label }}")
+        }
     }
 
     private fun selectPlayer(game: Game): Player {
@@ -489,6 +506,16 @@ class HumanPlayer(name: String) : Player(name) {
 }
 
 // --- Util ---
+
+fun readCardType(msg: String): CardType {
+    while (true) {
+        print(msg)
+        val line = readlnOrNull() ?: continue
+        val card = CardType.fromString(line)
+        if (card != null) return card
+        println("Unknown card. Valid cards: ${CardType.entries.joinToString(", ") { it.label }}")
+    }
+}
 
 fun readInt(msg: String, range: IntRange): Int {
     while (true) {

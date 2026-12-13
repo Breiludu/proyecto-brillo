@@ -1,13 +1,16 @@
 import java.io.File
 import kotlin.system.exitProcess
 
-data class PlayerSpec(val type: String, val name: String)
+// arg: optional extra parameter (weights file for "ppo")
+data class PlayerSpec(val type: String, val name: String, val arg: String? = null)
 
 data class GameConfig(var players: MutableList<PlayerSpec>) {
     var verbose = false
     var iterations = 100
     var delay = 600
 }
+
+const val DEFAULT_PPO_WEIGHTS = "rl/ppo_policy.txt"
 
 fun main() {
     val configPath = "config.txt"
@@ -58,7 +61,7 @@ fun loadConfig(path: String): GameConfig {
 
             val type = parts[0].lowercase()
             val name = parts.getOrNull(1) ?: "Bombero$i"
-            players.add(PlayerSpec(type, name))
+            players.add(PlayerSpec(type, name, parts.getOrNull(2)))
         }
 
     // Other configs
@@ -98,6 +101,7 @@ fun createPlayer(spec: PlayerSpec): Player {
         "aggressive" -> return AggressiveBot(spec.name)
         "random"     -> return RandomBot(spec.name)
         "alwaysdraw" -> return AllwaysDrawBot(spec.name)
-        else         -> fail("Invalid player type '${spec.type}'")
+        "ppo"        -> return RLPlayer(spec.name, MlpPolicy.load(spec.arg ?: DEFAULT_PPO_WEIGHTS)::decide)
+        else        -> fail("Invalid player type '${spec.type}'")
     }
 }

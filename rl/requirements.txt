@@ -1,0 +1,6 @@
+# CPU-only PyTorch: install with --extra-index-url https://download.pytorch.org/whl/cpu (make train-setup does it)
+torch>=2.2
+numpy>=1.26
+gymnasium>=1.0
+sb3-contrib>=2.3
+jpype1>=1.5

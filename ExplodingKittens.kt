@@ -32,24 +32,11 @@ enum class CardType(val label: String, val isCat: Boolean = false) {
     }
 
     companion object {
-        fun fromString(str: String): CardType {
-            when(str.trim().lowercase()) {
-                "exploding kitten"     -> return CardType.EXPLODING_KITTEN
-                "defuse"               -> return CardType.DEFUSE
-                "attack"               -> return CardType.ATTACK
-                "skip"                 -> return CardType.SKIP
-                "favor"                -> return CardType.FAVOR
-                "shuffle"              -> return CardType.SHUFFLE
-                "see the future"       -> return CardType.SEE_THE_FUTURE
-                "nope"                 -> return CardType.NOPE
-                "tacocat"              -> return CardType.TACOCAT
-                "cattermelon"          -> return CardType.CATTERMELON
-                "beard cat"            -> return CardType.BEARD_CAT
-                "hairy potato cat"     -> return CardType.HAIRY_POTATO_CAT
-                "rainbow ralphing cat" -> return CardType.RAINBOW_RALPHING_CAT
-                // TODO: err handling?
-                else                   -> return CardType.DEFUSE
-            }
+        // Accepts the card label ignoring case, hyphens and extra spaces. Returns null if unknown.
+        fun fromString(str: String): CardType? {
+            fun normalize(s: String) = s.lowercase().replace('-', ' ').split(" ").filter { it.isNotEmpty() }.joinToString(" ")
+            val wanted = normalize(str)
+            return entries.firstOrNull { normalize(it.label) == wanted }
         }
     }
 }
@@ -105,12 +92,18 @@ data class ActionRecord(
 
 // ---------------------------------------------------------------- Juego
 
-class Game(private val config: GameConfig) {
+// `create` builds each player from its spec. The training bridge passes its own to seat the RL agent.
+class Game(
+    private val config: GameConfig,
+    create: (PlayerSpec) -> Player = ::createPlayer,
+) {
     private val players = mutableListOf<Player>()
     private val deck = Deck()
     private val discardPile = mutableListOf<CardType>()
     private val history = mutableListOf<ActionRecord>()
     private var playerTurn = 0
+    // Turns the current player still has to play (2 after an Attack)
+    private var turnsLeft = 1
 
     private var verbose = true
     private var delay = 600
@@ -120,7 +113,7 @@ class Game(private val config: GameConfig) {
 
     init {
         // Config
-        players.addAll(config.players.map { createPlayer(it) })
+        players.addAll(config.players.map { create(it) })
         verbose = config.verbose
         delay = config.delay
 
@@ -151,6 +144,9 @@ class Game(private val config: GameConfig) {
 
         deck.shuffle()
 
+        // Random starting player, so seat order doesn't bias the results
+        playerTurn = Random.nextInt(players.size)
+
         // !! CHEATS !!
         // players[0].hand.add(CardType.TACOCAT)
         // players[0].hand.add(CardType.CATTERMELON)
@@ -160,8 +156,8 @@ class Game(private val config: GameConfig) {
     }
 
     fun run(): Player {
-        var turnsLeft = 1
-        
+        turnsLeft = 1
+
         while (alivePlayers().size > 1) {
             val player = players[playerTurn]
 
@@ -386,6 +382,7 @@ class Game(private val config: GameConfig) {
 
     // TODO: expose turn order / nex player to play
 
+    public fun getTurnsLeft(): Int = turnsLeft
     public fun getPlayersSize(): Int = players.size
     public fun getAlivePlayersSize(): Int = alivePlayers().size
     public fun getDeckSize(): Int = deck.getSize()

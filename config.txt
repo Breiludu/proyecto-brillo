@@ -4,6 +4,8 @@
 # "aggressive"
 # "random"    
 # "alwaysdraw"
+# "ppo"        agent trained with PPO. Optional weights file after the name
+#              (default rl/ppo_policy.txt), e.g.: [player] ppo Pepo rl/ppo_policy.txt
 
 [verbose] false
 [iterations] 1000
