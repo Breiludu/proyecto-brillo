@@ -32,24 +32,11 @@ enum class CardType(val label: String, val isCat: Boolean = false) {
     }
 
     companion object {
-        fun fromString(str: String): CardType {
-            when(str.trim().lowercase()) {
-                "exploding kitten"     -> return CardType.EXPLODING_KITTEN
-                "defuse"               -> return CardType.DEFUSE
-                "attack"               -> return CardType.ATTACK
-                "skip"                 -> return CardType.SKIP
-                "favor"                -> return CardType.FAVOR
-                "shuffle"              -> return CardType.SHUFFLE
-                "see the future"       -> return CardType.SEE_THE_FUTURE
-                "nope"                 -> return CardType.NOPE
-                "tacocat"              -> return CardType.TACOCAT
-                "cattermelon"          -> return CardType.CATTERMELON
-                "beard cat"            -> return CardType.BEARD_CAT
-                "hairy potato cat"     -> return CardType.HAIRY_POTATO_CAT
-                "rainbow ralphing cat" -> return CardType.RAINBOW_RALPHING_CAT
-                // TODO: err handling?
-                else                   -> return CardType.DEFUSE
-            }
+        // Accepts the card label ignoring case, hyphens and extra spaces. Returns null if unknown.
+        fun fromString(str: String): CardType? {
+            fun normalize(s: String) = s.lowercase().replace('-', ' ').split(" ").filter { it.isNotEmpty() }.joinToString(" ")
+            val wanted = normalize(str)
+            return entries.firstOrNull { normalize(it.label) == wanted }
         }
     }
 }
@@ -115,6 +102,7 @@ class Game(
     private val discardPile = mutableListOf<CardType>()
     private val history = mutableListOf<ActionRecord>()
     private var playerTurn = 0
+    // Turns the current player still has to play (2 after an Attack)
     private var turnsLeft = 1
 
     private var verbose = true
@@ -155,6 +143,9 @@ class Game(
         repeat(players.size - 1) { deck.insert(CardType.EXPLODING_KITTEN, 0) }
 
         deck.shuffle()
+
+        // Random starting player, so seat order doesn't bias the results
+        playerTurn = Random.nextInt(players.size)
 
         players.forEach { it.onGameStart(this) }
 
