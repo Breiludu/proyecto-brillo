@@ -1,3 +1,6 @@
 Session.vim
 META-INF/
 *.jar
+.venv/
+__pycache__/
+*:Zone.Identifier

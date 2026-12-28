@@ -1,9 +1,12 @@
 import java.io.File
 import kotlin.system.exitProcess
 
+// Default model of each learning agent (both are read by Mlp.kt)
 const val DQN_MODEL = "modelos/dqn_kittens.bin"
+const val PPO_MODEL = "modelos/ppo_kittens.bin"
 
-data class PlayerSpec(val type: String, val name: String)
+// arg: optional extra parameter (model file for "dqn" and "ppo")
+data class PlayerSpec(val type: String, val name: String, val arg: String? = null)
 
 data class GameConfig(var players: MutableList<PlayerSpec>) {
     var verbose = false
@@ -60,7 +63,7 @@ fun loadConfig(path: String): GameConfig {
 
             val type = parts[0].lowercase()
             val name = parts.getOrNull(1) ?: "Bombero$i"
-            players.add(PlayerSpec(type, name))
+            players.add(PlayerSpec(type, name, parts.getOrNull(2)))
         }
     players.shuffle()
 
@@ -102,7 +105,9 @@ fun createPlayer(spec: PlayerSpec): Player {
         "random"     -> return RandomBot(spec.name)
         "alwaysdraw" -> return AllwaysDrawBot(spec.name)
         // Red neuronal entrenada con Deep Q-Learning (dqn.py)
-        "dqn"        -> return RLPlayer(spec.name, MlpPolicy.cached(DQN_MODEL)::decide)
+        "dqn"        -> return RLPlayer(spec.name, MlpPolicy.cached(spec.arg ?: DQN_MODEL)::decide)
+        // Red neuronal entrenada con PPO (ppo.py)
+        "ppo"        -> return RLPlayer(spec.name, MlpPolicy.cached(spec.arg ?: PPO_MODEL)::decide)
         else         -> fail("Invalid player type '${spec.type}'")
     }
 }

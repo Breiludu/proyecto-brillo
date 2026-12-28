@@ -1,10 +1,12 @@
 # Available player types:
-# "human"     
-# "defensive" 
+# "human"
+# "defensive"
 # "aggressive"
-# "random"    
+# "random"
 # "alwaysdraw"
-# "dqn"        (red neuronal: modelos/dqn_kittens.bin, se entrena con dqn.py)
+# "dqn"        red neuronal entrenada con Deep Q-Learning (dqn.py). Por defecto modelos/dqn_kittens.bin
+# "ppo"        red neuronal entrenada con PPO (ppo.py). Por defecto modelos/ppo_kittens.bin
+#              Ambos admiten otro modelo tras el nombre: [player] ppo Pepo modelos/otro.bin
 
 [verbose] false
 [iterations] 1000
@@ -12,3 +14,4 @@
 
 [player] aggressive Anton
 [player] dqn claudio
+[player] ppo Pepo
