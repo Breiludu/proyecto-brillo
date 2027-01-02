@@ -90,10 +90,40 @@ data class ActionRecord(
     // val nopedBy: List<Player>?,
 )
 
+// ---------------------------------------------------------------- Eventos
+
+// What happens in a game, for interfaces that don't read the console (the Android app).
+// 'card' may be private (drawn or stolen cards): the interface decides who can see it.
+enum class EventType {
+    TURN,       // player starts a turn
+    PLAY,       // player plays 'action' (before the Nope round)
+    NOPE,       // player plays a Nope
+    CANCELLED,  // 'action' ended up noped
+    DRAW,       // player draws 'card'
+    KITTEN,     // player draws an Exploding Kitten...
+    DEFUSE,     // ...and defuses it
+    HIDDEN,     // ...and hides it again in the deck
+    EXPLODE,    // ...or explodes
+    TRANSFER,   // player gets 'card' from 'other'
+    NOTHING,    // player gets nothing from 'other'
+    TAKE,       // player takes 'card' from the discard pile
+    WIN;
+}
+
+data class GameEvent(
+    val type: EventType,
+    val player: Player,
+    val other: Player? = null,
+    val card: CardType? = null,
+    val action: Action? = null,
+)
+
 // ---------------------------------------------------------------- Juego
 
 class Game(
     private val config: GameConfig,
+    // Called from the game thread every time something happens
+    private val onEvent: (GameEvent) -> Unit = {},
     // Crea cada jugador a partir de su spec. Permite inyectar jugadores externos (p. ej. RLPlayer).
     playerFactory: (PlayerSpec) -> Player = ::createPlayer,
 ) {
@@ -178,6 +208,7 @@ class Game(
         val winner = alivePlayers().first()
 
         vprintln("\n==============================================")
+        onEvent(GameEvent(EventType.WIN, winner))
         vprintln("  ${winner.name} wins the game!")
         vprintln("==============================================")
 
@@ -201,6 +232,7 @@ class Game(
     }
 
     private fun playTurn(player: Player, turnsLeft: Int): TurnResult {
+        onEvent(GameEvent(EventType.TURN, player))
         // Print turn info
         vprintln("\n----------------------------------------------")
         val extra = if (turnsLeft > 1) " (le quedan $turnsLeft turnos)" else ""
@@ -238,9 +270,12 @@ class Game(
                 }
             }
             
+            onEvent(GameEvent(EventType.PLAY, player, other = action.target, card = action.card, action = action))
+
             // Nope round
             if(doNopeRound(action)) {
                 history.add(ActionRecord(action, noped = true))
+                onEvent(GameEvent(EventType.CANCELLED, player, action = action))
                 continue
             }
             history.add(ActionRecord(action))
@@ -263,19 +298,23 @@ class Game(
         // Normal card
         if (card != CardType.EXPLODING_KITTEN) {
             player.hand.add(card)
+            onEvent(GameEvent(EventType.DRAW, player, card = card))
             announce(player, "${player.name} draws a card.")
             if (player.isHuman) vprintln("You drew: ${card.label}")
             return TurnResult.DREW
         }
 
+        onEvent(GameEvent(EventType.KITTEN, player))
         // Exploding Kitten defused
         announce(player, "¡¡${player.name} drew an EXPLODING KITTEN!!")
         if (player.has(CardType.DEFUSE)) {
             player.hand.remove(CardType.DEFUSE)
+            onEvent(GameEvent(EventType.DEFUSE, player))
             announce(player, "${player.name} uses a Defuse and deactivates the kitten.")
 
             val newPosition = player.explodingKittenPosition(this)
             deck.insert(CardType.EXPLODING_KITTEN, newPosition)
+            onEvent(GameEvent(EventType.HIDDEN, player))
             announce(player, "${player.name} hides the kitten again in the deck...")
             return TurnResult.DEFUSED
         }
@@ -284,6 +323,7 @@ class Game(
         announce(player, "BOOM. ${player.name} was blown up by a kitten.")
         player.alive = false
         player.hand.clear()
+        onEvent(GameEvent(EventType.EXPLODE, player))
         return TurnResult.EXPLODED
     }
 
@@ -305,11 +345,13 @@ class Game(
             }
             CardType.FAVOR -> {
                 if(target!!.hand.isEmpty()) {
+                    onEvent(GameEvent(EventType.NOTHING, player, other = target))
                     announce(player, "${target.name} has no cards to give.")
                 } else {
                     val given = target.favor(action)
                     target.hand.remove(given)
                     player.hand.add(given)
+                    onEvent(GameEvent(EventType.TRANSFER, player, other = target, card = given, action = action))
                     announce(player, "${target.name} gives a card to ${player.name}.")
                     if (player.isHuman) vprintln("You received: ${given.label}")
                 }
@@ -326,11 +368,13 @@ class Game(
                 val target = action.target!!
                 announce(player, "${player.name} plays a pair of ${action.kittens[0].label} against ${target.name}.")
                 if(target.hand.isEmpty()) {
+                    onEvent(GameEvent(EventType.NOTHING, player, other = target))
                     announce(player, "${target.name} has no cards to steal.")
                     return
                 }
                 val stolen = target.hand.removeAt(Random.nextInt(target.hand.size))
                 player.hand.add(stolen)
+                onEvent(GameEvent(EventType.TRANSFER, player, other = target, card = stolen, action = action))
                 announce(player, "${player.name} steals a card from ${target.name}.")
                 if (player.isHuman) vprintln("You stole: ${stolen.label}")
                 if (target.isHuman) vprintln("[${target.name}] They stole you: ${stolen.label}")
@@ -343,9 +387,12 @@ class Game(
                 if(target.has(action.card)) {
                     target.hand.remove(action.card)
                     player.hand.add(action.card)
+                    onEvent(GameEvent(EventType.TRANSFER, player, other = target, card = action.card, action = action))
                     announce(player, "${player.name} steals a card from ${target.name}.")
                     if (player.isHuman) vprintln("You stole: ${action.card.label}")
                     if (target.isHuman) vprintln("[${target.name}] They stole you: ${action.card.label}")
+                } else {
+                    onEvent(GameEvent(EventType.NOTHING, player, other = target, card = action.card))
                 }
             }
 
@@ -355,6 +402,7 @@ class Game(
                 val chosen = player.chooseCard(discardPile)
                 discardPile.remove(chosen)
                 player.hand.add(chosen)
+                onEvent(GameEvent(EventType.TAKE, player, card = chosen))
             }
         }
     }
@@ -375,6 +423,7 @@ class Game(
                     last = np
                     np.hand.remove(CardType.NOPE)
                     discardPile.add(CardType.NOPE)
+                    onEvent(GameEvent(EventType.NOPE, np, action = action))
                     continue@outer
                 }
             }

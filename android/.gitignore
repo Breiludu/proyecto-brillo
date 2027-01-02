@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+# La raíz ignora *.jar, pero este hace falta para compilar con ./gradlew
+!gradle/wrapper/gradle-wrapper.jar
