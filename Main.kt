@@ -25,6 +25,9 @@ fun main() {
     val wins = mutableMapOf<String, Int>()
 
     for (i in 0..<config.iterations) {
+        // New seating order every game: with 3+ players, who plays after whom also matters
+        // (Game already picks a random starting player)
+        config.players.shuffle()
         val winner = Game(config).run()
         wins[winner.name] = (wins[winner.name] ?: 0) + 1
     }
@@ -65,7 +68,6 @@ fun loadConfig(path: String): GameConfig {
             val name = parts.getOrNull(1) ?: "Bombero$i"
             players.add(PlayerSpec(type, name, parts.getOrNull(2)))
         }
-    players.shuffle()
 
     // Other configs
     val config = GameConfig(players)
