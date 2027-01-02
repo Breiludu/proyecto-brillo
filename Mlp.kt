@@ -3,7 +3,9 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /*
- * Ejecuta en Kotlin puro (sin librerías) una red MLP entrenada en Python (dqn.py).
+ * Ejecuta en Kotlin puro (sin librerías) una red MLP entrenada en Python (dqn.py o ppo.py).
+ * Con DQN la salida son valores Q; con PPO, las puntuaciones (logits) de la política. En ambos
+ * casos se juega la acción legal con el valor más alto.
  * Sirve igual en el PC que en Android: en la app basta con
  *     MlpPolicy(assets.open("dqn_kittens.bin").readBytes())
  *
@@ -65,7 +67,7 @@ class MlpPolicy(bytes: ByteArray) {
         @Synchronized
         fun cached(path: String): MlpPolicy = cache.getOrPut(path) {
             val f = File(path)
-            if (!f.exists()) fail("Model not found ($path). Train it with: python dqn.py entrenar")
+            if (!f.exists()) fail("Model not found ($path). Train it with: make train-dqn / make train-ppo")
             MlpPolicy(f.readBytes())
         }
     }
